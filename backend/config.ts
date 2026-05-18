@@ -7,15 +7,8 @@ const config = {
         database: process.env.DB_NAME || 'node_mysql_api'
     },
     secret: process.env.JWT_SECRET || '',
-    emailFrom: process.env.EMAIL_FROM || 'karlee.lind@ethereal.email',
-    smtpOptions: {
-        host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-        port: 587,
-        auth: {
-            user: process.env.SMTP_USER || 'karlee.lind@ethereal.email',
-            pass: process.env.SMTP_PASS || ''
-        }
-    }
+    emailFrom: process.env.EMAIL_FROM || '',
+    resendApiKey: process.env.RESEND_API_KEY || ''
 };
 
 export default config;
