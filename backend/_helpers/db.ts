@@ -18,7 +18,8 @@ async function initialize() {
     const sequelize = new Sequelize(database, user, password, {
         host,
         port,
-        dialect: 'mysql'
+        dialect: 'mysql',
+        timezone: '+00:00'
     });
 
     db.Account = accountModel(sequelize);
