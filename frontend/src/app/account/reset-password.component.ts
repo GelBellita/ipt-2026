@@ -37,26 +37,31 @@ export class ResetPasswordComponent implements OnInit {
             validator: MustMatch('password', 'confirmPassword')
         });
 
-        const token = this.route.snapshot.queryParams['token'];
+        // Read token from URL directly as a fallback
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token') || this.route.snapshot.queryParams['token'];
+
+        console.log('Token found:', token); // CHECK THIS IN CONSOLE
 
         if (!token) {
             this.tokenStatus = TokenStatus.Invalid;
             return;
         }
 
-        // Navigate AFTER saving token, pass null to clear query params
-        this.router.navigate([], { 
-            relativeTo: this.route, 
-            replaceUrl: true,
-            queryParams: {}
-        });
+        this.token = token;
 
+        // Don't navigate away yet - do it after validation
         this.accountService.validateResetToken(token)
             .pipe(first())
             .subscribe({
                 next: () => {
-                    this.token = token;
                     this.tokenStatus = TokenStatus.Valid;
+                    // Clear URL after successful validation
+                    this.router.navigate([], { 
+                        relativeTo: this.route, 
+                        replaceUrl: true,
+                        queryParams: {}
+                    });
                 },
                 error: () => {
                     this.tokenStatus = TokenStatus.Invalid;
