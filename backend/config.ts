@@ -8,7 +8,8 @@ const config = {
     },
     secret: process.env.JWT_SECRET || '',
     emailFrom: process.env.EMAIL_FROM || '',
-    resendApiKey: process.env.RESEND_API_KEY || ''
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    frontendUrl: process.env.FRONTEND_URL || 'http://localhost:4200'
 };
 
 export default config;

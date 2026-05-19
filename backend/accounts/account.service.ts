@@ -72,7 +72,7 @@ async function revokeToken({ token, ipAddress }: any) {
 
 async function register(params: any, origin: any) {
     if (await db.Account.findOne({ where: { email: params.email } })) {
-        return await sendAlreadyRegisteredEmail(params.email, origin);
+        return await sendAlreadyRegisteredEmail(params.email, origin || config.frontendUrl);
     }
 
     const account = new db.Account(params);
@@ -83,8 +83,9 @@ async function register(params: any, origin: any) {
     account.passwordHash = await hash(params.password);
 
     await account.save();
-    await sendVerificationEmail(account, origin);
+    await sendVerificationEmail(account, origin || config.frontendUrl);
 }
+
 
 async function verifyEmail({ token }: any) {
     const account = await db.Account.findOne({ where: { verificationToken: token } });
@@ -105,9 +106,8 @@ async function forgotPassword({ email }: any, origin: any) {
     account.resetTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await account.save();
 
-    await sendPasswordResetEmail(account, origin);
+    await sendPasswordResetEmail(account, origin || config.frontendUrl);
 }
-
 async function validateResetToken({ token }: any) {
     const account = await db.Account.findOne({
         where: {
