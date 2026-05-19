@@ -88,7 +88,9 @@ async function register(params: any, origin: any) {
 
 
 async function verifyEmail({ token }: any) {
-    const account = await db.Account.findOne({ where: { verificationToken: token } });
+    const account = await db.Account.unscoped().findOne({ 
+        where: { verificationToken: token } 
+    });
 
     if (!account) throw 'Verification failed';
 
@@ -98,7 +100,8 @@ async function verifyEmail({ token }: any) {
 }
 
 async function forgotPassword({ email }: any, origin: any) {
-    const account = await db.Account.findOne({ where: { email } });
+    // Use unscoped() so Sequelize tracks ALL fields on the instance
+    const account = await db.Account.unscoped().findOne({ where: { email } });
 
     if (!account) return;
 
@@ -108,8 +111,9 @@ async function forgotPassword({ email }: any, origin: any) {
 
     await sendPasswordResetEmail(account, origin || config.frontendUrl);
 }
+
 async function validateResetToken({ token }: any) {
-    const account = await db.Account.findOne({
+    const account = await db.Account.unscoped().findOne({
         where: {
             resetToken: token,
             resetTokenExpires: { [Op.gt]: Date.now() }
@@ -117,7 +121,6 @@ async function validateResetToken({ token }: any) {
     });
 
     if (!account) throw 'Invalid token';
-
     return account;
 }
 
