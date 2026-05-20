@@ -52,21 +52,16 @@ export class ResetPasswordComponent implements OnInit {
 
         // Don't navigate away yet - do it after validation
         this.accountService.validateResetToken(token)
-            .pipe(first())
-            .subscribe({
-                next: () => {
-                    this.tokenStatus = TokenStatus.Valid;
-                    // Clear URL after successful validation
-                    this.router.navigate([], { 
-                        relativeTo: this.route, 
-                        replaceUrl: true,
-                        queryParams: {}
-                    });
-                },
-                error: () => {
-                    this.tokenStatus = TokenStatus.Invalid;
-                }
-            });
+        .pipe(first())
+        .subscribe({
+            next: () => {
+                this.tokenStatus = TokenStatus.Valid;
+                // ✅ Remove the router.navigate block — don't clear URL here
+            },
+            error: () => {
+                this.tokenStatus = TokenStatus.Invalid;
+            }
+        });
     }
 
     // convenience getter for easy access to form fields
