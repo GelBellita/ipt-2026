@@ -57,7 +57,8 @@ function verifyEmailSchema(req: any, res: any, next: any) {
 
 function forgotPasswordSchema(req: any, res: any, next: any) {
     const schema = Joi.object({
-        email: Joi.string().email().required()
+        email: Joi.string().email().required(),
+        origin: Joi.string().optional()  // ← add this
     });
     validateRequest(req, next, schema);
 }
@@ -129,7 +130,7 @@ function authenticate(req: any, res: any, next: any) {
 }
 
 function refreshToken(req: any, res: any, next: any) {
-    const token = req.cookies.refreshToken;
+    const token = req.body.token || req.cookies.refreshToken;
     const ipAddress = req.ip;
     accountService.refreshToken({ token, ipAddress })
         .then(({ refreshToken, ...account }) => {
@@ -167,7 +168,8 @@ function verifyEmail(req: any, res: any, next: any) {
 }
 
 function forgotPassword(req: any, res: any, next: any) {
-    accountService.forgotPassword(req.body, req.get('origin'))
+    const origin = req.get('origin') || req.body.origin;  // ← add fallback to body
+    accountService.forgotPassword(req.body, origin)
         .then(() => res.json({ message: 'Please check your email for password reset instructions' }))
         .catch(next);
 }

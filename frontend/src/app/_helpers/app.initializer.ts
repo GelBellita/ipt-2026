@@ -1,15 +1,19 @@
 import { catchError, of } from 'rxjs';
-
+import { Router } from '@angular/router';
 import { AccountService } from '@app/_services';
 
 export function appInitializer(accountService: AccountService) {
-    return () => {
-      
-        const publicPaths = ['/account/reset-password', '/account/verify-email'];
-        if (publicPaths.some(p => window.location.pathname.includes(p))) {
-            return of(null);
+    return () => new Promise<void>(resolve => {
+        const isResetPassword = window.location.href.includes('reset-password');
+        const isVerifyEmail = window.location.href.includes('verify-email');
+
+        if (isResetPassword || isVerifyEmail) {
+            resolve();
+            return;
         }
-        return accountService.refreshToken()
-            .pipe(catchError(() => of(null)));
-    };
+
+        accountService.refreshToken()
+            .pipe(catchError(() => of(null)))
+            .subscribe(() => resolve());
+    });
 }
