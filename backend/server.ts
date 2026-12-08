@@ -13,8 +13,15 @@ app.use(bodyParser.json());
 app.use(cookieParser());
 
 // CORS — specific origin required for credentials/cookies to work
+// CORS_ORIGIN may list several origins separated by commas
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:4200').split(',').map(o => o.trim());
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:4200',
+    origin: (origin, callback) => {
+        const allowed = !origin
+            || allowedOrigins.includes(origin)
+            || (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin));
+        callback(null, allowed);
+    },
     credentials: true
 }));
 

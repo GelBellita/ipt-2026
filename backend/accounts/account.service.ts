@@ -79,9 +79,15 @@ async function register(params: any, origin: any) {
 
     const isFirstAccount = (await db.Account.count()) === 0;
     account.role = isFirstAccount ? Role.Admin : Role.User;
-    account.verificationToken = randomTokenString();
     account.passwordHash = await hash(params.password);
 
+    if (config.autoVerify) {
+        account.verified = Date.now();
+        await account.save();
+        return;
+    }
+
+    account.verificationToken = randomTokenString();
     await account.save();
     await sendVerificationEmail(account, origin || config.frontendUrl);
 }

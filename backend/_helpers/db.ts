@@ -10,17 +10,23 @@ export default db;
 initialize();
 
 async function initialize() {
-    const { host, port, user, password, database } = config.database;
-    const connection = await mysql.createConnection({ host, port, user, password });
+    const { host, port, user, password, database, dialect, storage } = config.database;
+    let sequelize: Sequelize;
 
-    await connection.query(`CREATE DATABASE IF NOT EXISTS \`${database}\`;`);
+    if (dialect === 'sqlite') {
+        sequelize = new Sequelize({ dialect: 'sqlite', storage, logging: false });
+    } else {
+        const connection = await mysql.createConnection({ host, port, user, password });
+        await connection.query(`CREATE DATABASE IF NOT EXISTS \`${database}\`;`);
+        await connection.end();
 
-    const sequelize = new Sequelize(database, user, password, {
-        host,
-        port,
-        dialect: 'mysql',
-        timezone: '+00:00'
-    });
+        sequelize = new Sequelize(database, user, password, {
+            host,
+            port,
+            dialect: 'mysql',
+            timezone: '+00:00'
+        });
+    }
 
     db.Account = accountModel(sequelize);
     db.RefreshToken = refreshTokenModel(sequelize);
